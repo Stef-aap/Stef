@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC_Warmtepomp Validatie</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            margin: 20px 0; 
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            margin: 20px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body><h1>FC_Warmtepomp Validatie.html</h1>
+<h2 id="uitgangspunten-algemeen">Uitgangspunten algemeen</h2>
+<p>Prijzen: €0.40 / kWh, €2.00 / m3, vastrecht E= €480, G= €270, EnergieBelasting= -€635<br />
+kWh_per_m3= 9<br />
+Controle Periode = 10 jaar</p>
+<p>Vastrecht (VR) en EnergieBelastingTeruggave (EBT) worden pas bij het eindresultaat toegevoegd.<br />
+Kosten in tussenberekeningen zijn daarom altijd zonder VR en EBT.</p>
+<h2 id="cv-ketel">CV-ketel ✅</h2>
+<p>E_Verbruik A+PV-T= 2800 kWh    Afname= 1900 kWh     PV= 2600 kWh    Terug= 1700 kWh ✅<br />
+G_Verbruik= 1200 m3</p>
+<p>PV Eigen Verbruik = 100 * ( 2600kWh - 1700kWh) / 2600kWh = 35% ✅</p>
+<p>Kosten Gas = €270 + 1200m3 * €200 = €2670 ✅<br />
+Kosten_Afname = €480 + 1900kWh * €0.40 = €1240 ✅<br />
+Kosten_Terug = -1700kWh * €0.02 = -€34 ✅<br />
+EnergieKosten (eerste Jaar) = <br />
+    Gas + Afname - Terug - EnergieBelasting = €2670 + €1240 - €34 - €635 = €3241 ✅<br />
+E_Kosten_Totaal_CV = E_Vastrecht + Kosten_Afname + Kosten_Terug =<br />
+    €1240 - €34 = €1206<br />
+dit is fout</p>
+<p>Prijs per kWh = ( Kosten_Afname - Kosten_Terug - Vastrecht ) / E_Verbruik = <br />
+    ( €1240 - €34 - €480 ) / 2800kWh = €0.26 / kWh ✅</p>
+<p>Kosten Aanschaf = Aanschaf_Prijs / Levensduur = €2000 / 15 = €133 ✅<br />
+Kosten Verwarming per jaar (grafiek) = <br />
+    Aanschaf + Onderhoud + Verbruik = €133 + €100 + €2670 = €2903 per jaar ✅<br />
+Kosten Verwarming per maand = €2903 / 12 = €242 per maand ✅</p>
+<p><img alt="Pasted image 20261114223308.png" src="resources/Pasted image 20261114223308.png" /></p>
+<h2 id="full-electric-warmtepomp">Full Electric Warmtepomp ✅</h2>
+<p>SCOP= 4, Aandeel_Verwarming= 100%</p>
+<p>E_Verbruik_WP = Gas_Verbruik * kWh_per_m3 / SCOP = 1200 * 9 / 4 = 2700 kWh<br />
+Verbruik = E_Verbruik + E_Verbruik_WP = 2800kWh + 2700 kWh = 5500 kWh ✅</p>
+<p>Na toepassing van Model_Optimization, krijgen we de volgende verdeling:<br />
+Verbruik A+PV-T= 5500 kWh    Afname= 4404 kWh    PV= 2600 kWh    Terug= 1504 kWh ✅</p>
+<p>PV Eigen Verbruik = 100 * ( 2600kWh - 1504kWh) / 2600kWh = 42% ✅</p>
+<p>Kosten_Afname = €480 + 4404kWh * €0.40 = €2242 ✅<br />
+Kosten_Terug = -1504kWh * €0.02 = -€30 ✅<br />
+EnergieKosten (eerste Jaar) = <br />
+    Afname - Terug - EnergieBelasting = €2241 - €30 - €635 = €1576 ✅<br />
+E_Kosten_Nu = Kosten_Afname + Kosten_Terug = €2241 -€30 = €2211</p>
+<p>Prijs_per_kWh = ( Kosten_Afname - Kosten_Terug - Vastrecht ) / E_Verbruik = <br />
+    ( €2241 - €30 - €480 ) / 5500kWh = €0.31 / kWh ✅</p>
+<p>We hebben twee manieren om de verbruikskosten voor de Warmtepomp te berekenen<br />
+Verbruikskosten_WP_1 = E_Verbruik_WP * Prijs_per_kWh = 2700kWh * €0.31 = €837<br />
+Verbruikskosten_WP_2 = E_Kosten_Totaal_Nu - E_Kosten_Totaal_CV =<br />
+    €2211 - €1206 = €1005<br />
+Verbruikskosten_WP2 is de meest realistische, immers we willen weten wat de meerkosten zijn als we de warmtepomp gebruiken.<br />
+Voor de Warmtepomp hebben we dus ook een hogere Prijs_per_kWh<br />
+    Prijs_per_kWh_WP = €1005 / 2700kWh = €0.37</p>
+<p>Kosten Aanschaf = Aanschaf_Prijs / Levensduur = €12000 / 15 = €800 ✅<br />
+Kosten Verwarming per jaar (grafiek) = <br />
+    Aanschaf + Onderhoud + Verbruik = €800 + €100 + €1005 = €1905 per jaar ✅</p>
+<p>Kosten Verwarming per maand = €1905 / 12 = €159 per maand ✅</p>
+<p><img alt="Pasted image 20261115193553.png" src="resources/Pasted image 20261115193553.png" /></p>
+<h2 id="hybride-warmtepomp-50">Hybride Warmtepomp (50%) ✅</h2>
+<p>SCOP= 4, Aandeel_Verwarming= 50%</p>
+<p>Na toepassing van Model_Optimization, krijgen we de volgende verdeling:<br />
+Verbruik A+PV-T= 4150 kWh    Afname= 3129 kWh    PV= 2600 kWh    Terug= 1579 kWh ✅</p>
+<p>PV Eigen Verbruik = 100 * ( 2600kWh - 1579kWh) / 2600kWh = 39% ✅</p>
+<p>Kosten_Gas (incl VR)= €270 + 600m3 * €2.00 = €1470 ✅<br />
+Kosten_Afname (inl VR)= €480 + 3129kWh * €0.40 = €1732 ✅<br />
+Kosten_Terug = -1579kWh * €0.02 = -€32 ✅</p>
+<p>EnergieKosten (eerste Jaar) = <br />
+    Gas + Afname - Terug - EnergieBelasting = €1470 + €1732 - €32 - €635 = €2535 ✅</p>
+<p>E_Verbruik_WP = 0.5 * Gas_Verbruik * kWh_per_m3 / SCOP = 600 * 9 / 4 = 1350 kWh ✅</p>
+<p>Normaal gesproken zou dit kosten 1350kWh * €0.40 = €540<br />
+Maar omdat er ook wat direct uit de zonnepanelen wordt ontrokken<br />
+Extra_Afname = ( Afname - 1900 ) * Prijs_Elektra = ( 3129kWh - 1900kWh ) * €0.40 = €492<br />
+Minder_Terug = ( Terug - 1700 ) * Prijs_Terug = (1579kWh - 1700 kWh ) * €0.02 = -€2<br />
+Kosten_Elektra_WP = €492 + €2 = €494<br />
+Prijs per kWh voor Verwarming = €494 / 1350 kWh = €0.37</p>
+<p>Kosten Aanschaf = Aanschaf_Prijs / Levensduur = (€2000 / 15) + (€4500 / 15)  = €433</p>
+<p>Kosten_Verwarming per jaar (grafiek) <br />
+= Aanschaf + Onderhoud + Verbruik_Gas + Verbruik_Elektra_WP <br />
+= €433 + €200 + (€1470 + €494) = €2597 ✅</p>
+<p>tot hier lijkt het 100% te kloppen</p>
+</body>
+</html>

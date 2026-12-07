@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamlit Warmtepomp</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            margin: 20px 0; 
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            margin: 20px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body><h1>Streamlit Warmtepomp.html</h1>
+<p><a href="https://www.google.com/search?newwindow=1&amp;sca_esv=b2b87a3f75a2d5f7&amp;cs=1&amp;prmd=ivns&amp;sxsrf=APpeQnuAj3wirE-ham1o2aO2CVxyvypFKg%3A1789159827934&amp;sa=X&amp;ntc=1&amp;atvm=2&amp;elids=CPKn1LKFiqe_ogEQARgBIhCjH0KXkxhBAUDKNHBWIkAXMoIBIgJlbigHQnQKLmxmZS1kdW1teTozZTAzNTUwOS1hNWU1LTQ4NDQtODZhOC0zNjg2NTEwYWUxMGESQgpAL2Jucy9yYS9ib3JnL3JhL2Jucy9sZW5zLWZyb250ZW5kLWFwaS9wcm9kLmxlbnMtZnJvbnRlbmQtYXBpLzI1N1oECgJyYTiojaWi4ZSXA1AAaglpbWFnZS9wbmc&amp;udm=50&amp;ved=0CDIQ2_wOahcKEwig85fs66OXAxUAAAAAHQAAAAAQOw&amp;mstk=AUtExfCXBylD-9YGN7KaixvLrgVtNh5d-uedizAsliL7s0Z21TmbVp-A0lu7IIbV8jAAbPNkrJyDTmTbm83PPnC1JsnBvbVHvnPxlS1z_tfZIx9b4SwKzfi90K9gJ15c8ruwdq41A7cRdh6-pUIynb4kRLdOmMbicKUdSwBXeJeDYa8rBrZOIwrER2xW20yT9TtH8tio7aF8DD4vcoCY3R1unhS9Mx-3Hqz-sl4nCvMB0UlwzAJAt6V0gNEcBpNTzxceFSGIWiDLV6HB4rzUWpz2RlAO0G4pAr4u-cED2hXct4u6z9fnrNoXVTqZCUJbc1Ubni-p9gqdAtAuMg&amp;mtid=TP6vaubPG_LLi-gPkaq_yAg&amp;csuir=1&amp;aep=26&amp;q=Is+hier+met+streamlit+een+webpagina+van+te+maken+%3F%0AHet+witte+veld+midden-rechts+zijn+allemaal+sliders%2C+maar+die+worden+doro+libre+office+niet+herkend+%28de+waarden+kunnen+ook+handmatijg+inde+kolom+N%2BO+worden+ingevuld%29&amp;lns_mode=cvst">Gemini</a></p>
+<h2 id="todo">ToDo</h2>
+<h2 id="st_warmtepomp_35py-v15-30-10-2026">St_Warmtepomp_35.py  (V1.5  30-10-2026)</h2>
+<h2 id="st_warmtepomp_27_v_12py-v15-14-10-2026">St_Warmtepomp_27_v_1.2.py  (V1.5  14-10-2026)</h2>
+<p>hier werkt de pdf export nog, wel volgens de global model en niet via de session_state.model</p>
+<h2 id="st_warmtepomp_17py">St_Warmtepomp_17.py</h2>
+<ul>
+<li>Basale functies werken</li>
+<li>pdf export geeft een strak rapport met grafiek</li>
+<li>printen (via rechstboven) werkt alleen als je lichte modus gebruikt en webbrowser behoorlijk smal maakt</li>
+<li>Eigen verbruik PV heeft Gemini vervangen door Totale Kosten (handmatig veranderen)</li>
+<li>PV en teruglevering moet nog betrokken worden</li>
+<li>Alles moet nog gecontroleerd worden</li>
+<li>Werkt deploy wel met al die extra biblliotheken</li>
+<li>pdf_data, kan dat niet pas gegenereerd worden als ik de knop indruk ?</li>
+</ul>
+<p>ja op laatste vraag, maak textbestand  <strong>requirements.txt</strong><br />
+streamlit<br />
+pandas<br />
+plotly<br />
+reportlab<br />
+kaleido==0.2.1</p>
+<p>als er problemen met de pdf knop ontstaan:<br />
+<strong>packages.txt</strong>  met de volgende regel erin toevoegen<br />
+libgcomposite1</p>
+<p><img alt="Pasted image 20260921172050.png" src="resources/Pasted image 20260921172050.png" /></p>
+<p>Dit wel een aardige opbouw,<br />
+- eventueel verandering elektra en gas prijs als slider onder de andere slider<br />
+- ik heb nog output velden nodig: Zonnepaneel eigen verbruik<br />
+- nog output voor verbruikskosten per jaar en per maand<br />
+- <br />
+<img alt="Pasted image 20260920223714.png" src="resources/Pasted image 20260920223714.png" /></p>
+<ul>
+<li>Dit biedt voldoende perspectief</li>
+<li>tabel kan alleen geblokkeerd worden voor sorteren door: num_rows="dynamic", op zich niet zo erg, maakt ook de scrollbalk onderaan beter bereikbaar</li>
+<li>als je in een kolom  numerieke waarden en text waarden combineert, is de kolom iet editable </li>
+<li>kleur van slider kan niet worden aangepast</li>
+<li>print functie lijkt ook prima</li>
+</ul>
+<p><img alt="Pasted image 20260920211226.png" src="resources/Pasted image 20260920211226.png" /></p>
+<p><img alt="Pasted image 20260920211258.png" src="resources/Pasted image 20260920211258.png" /></p>
+</body>
+</html>

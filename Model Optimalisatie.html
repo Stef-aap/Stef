@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Optimalisatie</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            margin: 20px 0; 
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            margin: 20px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body><h1>Model Optimalisatie.html</h1>
+<h2 id="het-model">Het Model</h2>
+<p>Doel is om te voorspellen wat het effect van warmtepomp, zonnepanelen en thuisaccu's op de uiteindelijke energierekening.<br />
+We willen een model creëren, dat energieverbruik per maand en per dag voorspelt op basis van de jaarlijkse verbruikscijfers. Als dit goed lukt, kunnen we in een later stadium proberen dit model te verfijnen met een dagprofiel, zodat we per uur kunnen voorspellen.<br />
+We veronderstellen dat het energieverbruik deels bestaat uit een component die het gehele jaar constant is, terwijl het andere deel fluctueert als gevolg van de seizoenen. We nemen aan dat dit zowel voor het elektriciteitsverbruik als het gasverbruik geldt. Voor het seizoensafhankelijke deel gebruiken we in eerste instantie de graaddagen als lineaire factor. Dus de formule wordt:</p>
+<center>Verbruik = Base + Alfa * GraadDagen</center>
+
+<p>Deze formule kunnen we op iedere tijdsvenster toepassen, dus zowel uur-, dag-, maand- als jaar-cijfers.<br />
+Verder hebben de jaartotalen van levering, teruglevering en een schatting van PV-opbrengst nodig , immers hieruit kunnen we het energetische jaarverbruik berekenen :</p>
+<center>Verbruik = Levering + PV_Opbrengst - TerugLevering</center>
+
+<p>Temperatuur (Graaddagen) en PV-opbrengst kunnen we halen uit de historische KNMI gegevens, die per uur beschikbaar zijn.</p>
+<p>Vervolgens stoppen we deze jaartotalen en de KNMI-uurcijfers in een optimizer die de minmum cost-function bepaald. Hiervoor gebruiken we scipy.optimize.minimize met de<br />
+<a href="https://en.wikipedia.org/wiki/Limited-memory_BFGS#L-BFGS-B">L-BfGS-B benaderingsfunctie</a>  Om een vergelijking met de werkelijkheid te maken hebben we de P1 meter kwartier-data geaccumuleerd per maand en toegevoegd aan het dataframe.</p>
+<table>
+<thead>
+<tr>
+<th>We stoppen er in</th>
+<th>We krijgen er uit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elektra-Levering 2024 = 1900 kWh<br>Elektra-Terug 2024 = 1700 kWh<br>PV-Jaaropbrengst 2024 = 2600 kWh<br><br>KNMI 2024 temperatuur per uur<br>KNMI 2024 Zoninstraling per uur</td>
+<td>constante Base (basisverbruik per dag): <br>4.964 kWh/dag<br>constante Alfa (per graaduur): <br>0.72052 kWh/graaddag<br><br>Stookgrens van de woning: 14.0 °C<br>Verhouding Base / Alfa in dit model:    6.89</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Pasted image 20261109125302.png" src="resources/Pasted image 20261109125302.png" /></p>
+<p>Met deze resultaten kunnen we per uur terugrekenen wat het verbruik, levering, teruglevering en PV opbrengst per maand is geweest. Als we dit vergelijken met de daadwerkelijk gemeten waarden, krijgen we de volgende grafieken (EL staat voor EnergieLeverancier, EL_Lever en EL_Terug zijn dus de werkelijk gemeten waarden)</p>
+<p>MW94, 2024, full electric<br />
+<img alt="Pasted image 20261029120437.png" src="resources/Pasted image 20261029120437.png" /></p>
+<p>Blauw en Groen zijn de berekende waarden<br />
+Oranje en Rood zijn de echt gemeten waarden van de P1 meter.<br />
+De groene curve (berekende teruglevering) is wat meer dan rechts verschoven t.o.v. rode curve (werkelijke teruglevering), mogelijk dat de veronderstelde pure zuid-ligging in het model (t.o.v. de werkelijke zuid-west-ligging) hier een oorzaak van is.</p>
+<p><img alt="Pasted image 20261029120143.png" src="resources/Pasted image 20261029120143.png" /></p>
+</body>
+</html>

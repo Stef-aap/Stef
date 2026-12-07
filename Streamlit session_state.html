@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamlit session_state</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            margin: 20px 0; 
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            margin: 20px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body><h1>Streamlit session_state.html</h1>
+<h2 id="belangrijk">Belangrijk</h2>
+<p>==Ja, meerdere gebruikers in Streamlit Cloud delen exact dezelfde globale variabelen.== Dit is een van de belangrijkste eigenschappen van de architectuur van Streamlit waar je heel goed op moet letten.</p>
+<p>Wanneer je een applicatie op Streamlit Cloud zet, start Streamlit één centrale Python-omgeving op de server. Iedereen die naar jouw <code>.streamlit.app</code> URL surft, maakt verbinding met datzelfde actieve Python-proces.</p>
+<ul>
+<li>Sla alle instellingen die de gebruiker kan aanpassen (zoals gekozen weerstations, slider-waarden voor de warmtepomp, of geüploade data) altijd op in</li>
+<li>Gebruik globale variabelen <em>alleen</em> voor data die voor iedereen exact hetzelfde is en nooit verandert (zoals je omgekeerde KNMI-weerstations <code>dict</code>).</li>
+</ul>
+<p>Hier is wat er gebeurt met variabelen als meerdere mensen tegelijk op je app zitten:</p>
+<h2 id="1-globale-variabelen-gedeeld-met-iedereen">1. Globale variabelen (Gedeeld met <em>iedereen</em>)</h2>
+<p>Variabelen die je helemaal bovenaan je script definieert (buiten functies of klassen), of variabelen die je koppelt aan een globaal object (zoals <code>self</code> in een singleton-klasse of een globale <code>dict</code>), zijn voor iedereen zichtbaar en aanpasbaar.</p>
+<ul>
+<li>Het gevaar: Als Gebruiker A het station verandert naar <em>"Groningen"</em>, en dit wordt opgeslagen in een globale variabele, dan verspringt het scherm van Gebruiker B (die op dat moment toevallig ook op de site zit) bij de volgende klik plotseling ook naar <em>"Groningen"</em>. Dit kan voor hele verwarrende situaties en datalekken zorgen.</li>
+</ul>
+<h2 id="2-stsession_state-strikat-gescheiden-per-gebruikertabblad">2. <code>st.session_state</code> (Strikat gescheiden per gebruiker/tabblad)</h2>
+<p>Streamlit heeft hier een ingebouwde oplossing voor: <code>st.session_state</code>. Alles wat je daarin opslaat, is uniek en volledig afgeschermd per geopende browsersessie.</p>
+<ul>
+<li>Als Gebruiker A <em>"Arcen"</em> selecteert en dit opslaat in <code>st.session_state.KNMI_Station</code>, dan merkt Gebruiker B daar helemaal niets van. Gebruiker B kan ongestoord <em>"Schiphol"</em> selecteren in zijn of haar eigen <code>st.session_state</code>.</li>
+</ul>
+<h2 id="3-lokale-variabelen-binnen-functies-veilig">3. Lokale variabelen binnen functies (Veilig)</h2>
+<p>Variabelen die <em>binnen</em> een functie worden aangemaakt (zoals <code>df_pivot</code> of <code>colors_list</code> in je PDF-functie), zijn ook volkomen veilig. Deze worden uitsluitend in het geheugen van de specifieke thread van die gebruiker uitgevoerd en na afloop direct weer netjes opgeruimd.</p>
+<hr />
+<h2 id="wat-betekent-dit-voor-jouw-code">Wat betekent dit voor jouw code?</h2>
+<p>In je eerdere code zagen we dit voorbijkomen:</p>
+<p><code>python
+self.KNMI_Station = st.selectbox(...)</code></p>
+<p>Als jouw <code>model</code> of <code>self</code> object een globaal object is dat voor de hele app één keer wordt geïnitialiseerd, dan gaan gebruikers elkaars instellingen overschrijven.</p>
+<p>De gouden regel voor Streamlit Cloud:<br />
+Sla alle instellingen die de gebruiker kan aanpassen (zoals gekozen weerstations, slider-waarden voor de warmtepomp, of geüploade data) altijd op in <code>st.session_state</code>. Gebruik globale variabelen <em>alleen</em> voor data die voor iedereen exact hetzelfde is en nooit verandert (zoals je omgekeerde KNMI-weerstations <code>dict</code>).</p>
+<p>Om te controleren of je app helemaal "multi-user proof" is, kun je me vertellen:</p>
+<ul>
+<li>Hoe wordt de klasse (<code>self</code>) waarin <code>create_PV_Opwek</code> staat geïnitialiseerd? Wordt deze bovenaan je script aangemaakt, of maak je deze aan binnen de <code>st.session_state</code>?</li>
+</ul>
+<h2 id="csv-bestanden">CSV bestanden</h2>
+<p>Wat betreft je vraag over de CSV-bestanden: op Streamlit Cloud gaan lokaal opgeslagen CSV-bestanden verloren zodra de app opnieuw opstart of in de slaapstand gaat.</p>
+<p>Streamlit Cloud draait op een zogenaamd <em>ephemeraal</em> (tijdelijk) Linux-bestandssysteem. Dit heeft twee belangrijke gevolgen voor jouw CSV-bestanden:</p>
+<ol>
+<li>Bestanden verdwijnen na inactiviteit: Als er een paar uur niemand op je app kijkt, zet Streamlit de server in de slaapstand. Zodra er weer een bezoeker komt, start de app fris op vanaf je GitHub-code. Alle CSV-bestanden die in de tussentijd door gebruikers zijn aangemaakt, zijn dan volledig gewist.</li>
+<li>Gebruikers overschrijven elkaar: Als Bezoeker A data opvraagt voor "Utrecht", wordt er een CSV-bestand op de server gezet. Als Bezoeker B twee minuten later de app opent, deelt diegene dezelfde server en kan diegene per ongeluk het bestand van Bezoeker A inzien of overschrijven.</li>
+</ol>
+<h2 id="stcache_data">st.cache_data</h2>
+<p><code>python
+ @st.cache_data
+ def KNMI_Get_QT_Year(year, WeerStation):
+   # Jouw code die data ophaalt en normaal in een dataframe stopt
+   return df</code></p>
+<h2 id="push-2-github">Push 2 GitHub</h2>
+<p>Maar dat kunnen we natuurlijk ook handmatig vanaf onze PC naar GitHub pushen.</p>
+<p>Je kunt je Python-code zo instellen dat wanneer een nieuw station wordt opgevraagd, de app het gegenereerde CSV-bestand via de GitHub API automatisch terugpusht naar jouw GitHub-repository (gratis).<br />
+- Voordeel: De data staat permanent in je eigen GitHub en verdwijnt nooit meer.<br />
+- Hoe? Dit vereist de bibliotheek <code>PyGithub</code> en een <em>Personal Access Token</em> (geheim wachtwoord) die je in de Secrets van je Streamlit Cloud dashboard zet.</p>
+<h2 id="een-cloud-database-of-cloud-opslag">Een cloud-database of cloud-opslag</h2>
+<p>Je kunt de data wegschrijven naar een gratis cloud-opslag zoals Google Sheets (via de <code>st-files_connection</code> bibliotheek) of een gratis database zoals Supabase. Streamlit heeft hier ingebouwde koppelingen voor die je binnen 5 minuten opzet.</p>
+</body>
+</html>

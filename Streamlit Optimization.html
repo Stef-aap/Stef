@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamlit Optimization</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            margin: 20px 0; 
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            margin: 20px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body><h1>Streamlit Optimization.html</h1>
+<h2 id="model_optimization_30py">model_optimization_30.py</h2>
+<ul>
+<li>deze is gereed op getest te worden in streamlit</li>
+</ul>
+<p><img alt="Pasted image 20261110095040.png" src="resources/Pasted image 20261110095040.png" /></p>
+<p><img alt="Pasted image 20261110095139.png" src="resources/Pasted image 20261110095139.png" /></p>
+<p><img alt="Pasted image 20261110095230.png" src="resources/Pasted image 20261110095230.png" /><br />
+DUS: eenheden er aan vast en dubbele spaties rondom |</p>
+<h2 id="optimization-hybr05">Optimization, hybr=0.5</h2>
+<p><img alt="Pasted image 20261109145341.png" src="resources/Pasted image 20261109145341.png" /></p>
+<p>--- Uurlijkse Optimalisatie Geslaagd --- Loss_function-3<br />
+Optimale Base (basisverbruik per dag) :  4.964 kWh/dag<br />
+Optimale alpha (per graaduur)         :  0.72052 kWh/graadag<br />
+Berekende Stookgrens van de woning    : 13.95 °C<br />
+Verhouding Base / Alfa in dit model   :  6.89</p>
+<p>--- Controle Jaartotalen ---<br />
+Levering      -&gt; Werkelijk : 1900 kWh | Gesimuleerd    : 1900 kWh<br />
+Teruglevering -&gt; Werkelijk : 1700 kWh | Gesimuleerd    : 1700 kWh<br />
+PV            -&gt; Werkelijk : 2600 kWh | Eigen Verbruik : 35 %<br />
+Elektra Jaarverbruik       : 2800 kWh</p>
+<p>--- Warmtepomp &amp; ThuisAccu &amp; Extra PV ---<br />
+Warmtepomp Elektra  : 1350 kWh   (Hybr=0.5   SCOP=4.0   Beta = 0.0412)<br />
+Slimme WP-sturing   : NEE<br />
+Thuisbatterij       : 5.0 kWh</p>
+<p>--- Verbruik  Zonder   |  MET Accu    | ZelfGebruik<br />
+Elektra   : 3129 kWh   |  2590 kWh    |   39 %<br />
+Terug     : 1579 kWh   |   943 kWh    |   64 %</p>
+<p>--- Warmtepomp &amp; Zon-integratie Analayse ---<br />
+WP stroom direct gedekt door dak-zon  : 121 kWh<br />
+Percentage WP gedekt door directe zon : 9.0 %</p>
+<p>--- Kosten   Jaar    |    Maand<br />
+Elektra   : € 1497   |   €  125<br />
+Gas       : € 1470   |   €  122<br />
+Totaal    : € 2967   |   €  247</p>
+</body>
+</html>

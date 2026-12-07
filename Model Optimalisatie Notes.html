@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Optimalisatie Notes</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            margin: 20px 0; 
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            margin: 20px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body><h1>Model Optimalisatie Notes.html</h1>
+<h2 id="het-model">Het Model</h2>
+<p>Doel is om te voorspellen wat het effect van warmtepomp, zonnepanelen en thuisaccu's op de uiteindelijke energierekening.<br />
+We willen een model creëren, dat energieverbruik per maand en per dag voorspelt op basis van de jaarlijkse verbruikscijfers. Als dit goed lukt, kunnen we in een later stadium proberen dit model te verfijnen met een dagprofiel, zodat we per uur kunnen voorspellen.<br />
+We veronderstellen dat het energieverbruik deels bestaat uit een component die het gehele jaar constant is, terwijl het andere deel fluctueert als gevolg van de seizoenen. We nemen aan dat dit zowel voor het elektriciteitsverbruik als het gasverbruik geldt. Voor het seizoensafhankelijke deel gebruiken we in eerste instantie de graaddagen als lineaire factor. Dus de formule wordt:</p>
+<center>Verbruik = Base + Alfa * GraadDagen</center>
+
+<p>Deze formule kunnen we op iedere tijdsvenster toepassen, dus zowel uur-, dag-, maand- als jaar-cijfers.<br />
+Verder hebben de jaartotalen van levering, teruglevering en een schatting van PV-opbrengst nodig , immers hieruit kunnen we het energetische jaarverbruik berekenen :</p>
+<center>Verbruik = Levering + PV_Opbrengst - TerugLevering</center>
+
+<p>Temperatuur (Graaddagen) en PV-opbrengst kunnen we halen uit de historische KNMI gegevens, die per uur beschikbaar zijn.</p>
+<p>Vervolgens stoppen we deze jaartotalen en de KNMI-uurcijfers in een optimizer die de minmum cost-function bepaald. Hiervoor gebruiken we scipy.optimize.minimize met de<br />
+<a href="https://en.wikipedia.org/wiki/Limited-memory_BFGS#L-BFGS-B">L-BfGS-B benaderingsfunctie</a>  Om een vergelijking met de werkelijkheid te maken hebben we de P1 meter kwartier-data geaccumuleerd per maand en toegevoegd aan het dataframe.</p>
+<table>
+<thead>
+<tr>
+<th>We stoppen er in</th>
+<th>We krijgen er uit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elektra-Levering 2024 = 1900 kWh<br>Elektra-Terug 2024 = 1700 kWh<br>PV-Jaaropbrengst 2024 = 2600 kWh<br><br>KNMI 2024 temperatuur per uur<br>KNMI 2024 Zoninstraling per uur</td>
+<td>constante Base (basisverbruik per dag): <br>4.964 kWh/dag<br>constante Alfa (per graaduur): <br>0.72052 kWh/graaddag<br><br>Stookgrens van de woning: 14.0 °C<br>Verhouding Base / Alfa in dit model:    6.89</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Pasted image 20261109125302.png" src="resources/Pasted image 20261109125302.png" /></p>
+<p>Met deze resultaten kunnen we per uur terugrekenen wat het verbruik, levering, teruglevering en PV opbrengst per maand is geweest. Als we dit vergelijken met de daadwerkelijk gemeten waarden, krijgen we de volgende grafieken (EL staat voor EnergieLeverancier, EL_Lever en EL_Terug zijn dus de werkelijk gemeten waarden)</p>
+<p>MW94, 2024, full electric<br />
+<img alt="Pasted image 20261029120437.png" src="resources/Pasted image 20261029120437.png" /></p>
+<p>Blauw en Groen zijn de berekende waarden<br />
+Oranje en Rood zijn de echt gemeten waarden van de P1 meter.<br />
+De groene curve (berekende teruglevering) is wat meer dan rechts verschoven t.o.v. rode curve (werkelijke teruglevering), mogelijk dat de veronderstelde pure zuid-ligging in het model (t.o.v. de werkelijke zuid-west-ligging) hier een oorzaak van is.</p>
+<p><img alt="Pasted image 20261029120143.png" src="resources/Pasted image 20261029120143.png" /></p>
+<h2 id="model_optimization_21py-8-11-2026">model_optimization_21.py   8-11-2026</h2>
+<p>Met de JAARCIJFERS voor Levering, TerugLevering en PV-Opbrengst<br />
+Zoek voor het Model <br />
+   UurVerbruik = Base + Alfa * GraadDagen ( Stookgrens )<br />
+de optimale waarden voor Base, Alfa, Stookgrens<br />
+en bekijk de invloed van Zonnepanelen, overgang CV-ketel naar Warmtepomp en Thuisaccu</p>
+<p>Dit lijkt behoorlijk goed te werken:</p>
+<p><img alt="Pasted image 20261108141603.png" src="resources/Pasted image 20261108141603.png" /></p>
+<h2 id="model_optimization_15py">model_optimization_15.py</h2>
+<p>Version 0.2, 30-10-2026<br />
+bevat nog 1 optimalisatie model: base, alfa, stookgrens<br />
+deze output + plot ;</p>
+<p><img alt="Pasted image 20261030175719.png" src="resources/Pasted image 20261030175719.png" /></p>
+<p>https://share.google/aimode/OioLSncYq9s4nwL1j<br />
+<a href="https://share.google/aimode/xlDSt6EgedcmkZQWi">share.google/aimode/xlDSt6EgedcmkZQWi</a><br />
+<a href="https://share.google/aimode/wmlJI77uhSHFs3f2E">share.google/aimode/wmlJI77uhSHFs3f2E</a><br />
+<a href="https://share.google/aimode/Yunnd0uiXeKX9gloX">share.google/aimode/Yunnd0uiXeKX9gloX</a></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Levering</strong></td>
+<td><strong>Terug</strong></td>
+<td><strong>PV</strong></td>
+<td><strong>Calc_Levering</strong></td>
+<td><strong>Calc_Terug</strong></td>
+<td><strong>Calc_Verbruik</strong></td>
+<td><strong>Eigen</strong></td>
+<td><strong>Base</strong></td>
+<td><strong>Alfa</strong></td>
+<td><strong>Stookgrens</strong></td>
+<td><strong>Opmerkingen</strong></td>
+</tr>
+<tr>
+<td>1700</td>
+<td>1700</td>
+<td>2400</td>
+<td>1700</td>
+<td>1700</td>
+<td>2400</td>
+<td>29%</td>
+<td>4.109</td>
+<td>1.01862</td>
+<td>11.25</td>
+<td></td>
+</tr>
+<tr>
+<td>1800</td>
+<td>1700</td>
+<td>2400</td>
+<td>1800</td>
+<td>1700</td>
+<td>2500</td>
+<td>29%</td>
+<td>4.063</td>
+<td>1.16033</td>
+<td>11.21</td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1700</td>
+<td>2400</td>
+<td>1900</td>
+<td>1700</td>
+<td>2600</td>
+<td>29%</td>
+<td>3.637</td>
+<td>0.88951</td>
+<td>13.95</td>
+<td></td>
+</tr>
+<tr>
+<td>2000</td>
+<td>1700</td>
+<td>2400</td>
+<td>2000</td>
+<td>1700</td>
+<td>2700</td>
+<td>29%</td>
+<td>3.563</td>
+<td>0.98104</td>
+<td>13.94</td>
+<td></td>
+</tr>
+<tr>
+<td>2100</td>
+<td>1700</td>
+<td>2400</td>
+<td>2100</td>
+<td>1700</td>
+<td>2800</td>
+<td>29%</td>
+<td>3.504</td>
+<td>1.07925</td>
+<td>13.86</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1500</td>
+<td>2400</td>
+<td>1900</td>
+<td>1500</td>
+<td>2800</td>
+<td>38%</td>
+<td>5.879</td>
+<td>0.45268</td>
+<td>13.98</td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1600</td>
+<td>2400</td>
+<td>1900</td>
+<td>1600</td>
+<td>2700</td>
+<td>33%</td>
+<td>4.722</td>
+<td>0.68008</td>
+<td>13.96</td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1700</td>
+<td>2400</td>
+<td>1900</td>
+<td>1700</td>
+<td>2600</td>
+<td>29%</td>
+<td>3.637</td>
+<td>0.88951</td>
+<td>13.95</td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1801</td>
+<td>2400</td>
+<td>1900</td>
+<td>1801</td>
+<td>2499</td>
+<td>25%</td>
+<td>2.598</td>
+<td>1.08657</td>
+<td>13.94</td>
+<td>Terug=1800 crashed</td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1900</td>
+<td>2400</td>
+<td>1900</td>
+<td>1900</td>
+<td>2400</td>
+<td>21%</td>
+<td>1.631</td>
+<td>1.26651</td>
+<td>13.94</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1700</td>
+<td>2200</td>
+<td>1900</td>
+<td>1700</td>
+<td>2400</td>
+<td>23%</td>
+<td>1.786</td>
+<td>1.22401</td>
+<td>13.95</td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1700</td>
+<td>2300</td>
+<td>1900</td>
+<td>1700</td>
+<td>2500</td>
+<td>26%</td>
+<td>2.690</td>
+<td>2.06040</td>
+<td>13.96</td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1700</td>
+<td>2400</td>
+<td>1900</td>
+<td>1700</td>
+<td>2600</td>
+<td>29%</td>
+<td>3.637</td>
+<td>0.88951</td>
+<td>13.95</td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1700</td>
+<td>2500</td>
+<td>1900</td>
+<td>1700</td>
+<td>2700</td>
+<td>32%</td>
+<td>4.619</td>
+<td>0.70682</td>
+<td>13.96</td>
+<td></td>
+</tr>
+<tr>
+<td>1900</td>
+<td>1700</td>
+<td>2600</td>
+<td>1900</td>
+<td>1700</td>
+<td>2800</td>
+<td>35%</td>
+<td>5.644</td>
+<td>0.51345</td>
+<td>13.97</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Pasted image 20261020220109.png" src="resources/Pasted image 20261020220109.png" /></p>
+<p>Dit zijn erg interessante resultaten van je gevoeligheidsanalyse! De tabel geeft een heel helder inzicht in de wiskundige werking van de optimizer.</p>
+<p>Hier zijn de directe antwoorden op je twee vragen:</p>
+<ol>
+<li>Waarom crasht de simulatie bij exact Terug = 1800?</li>
+</ol>
+<p>De crash bij exact 1800 kWh is een typisch voorbeeld van een <strong>numerieke singulariteit</strong> of een wiskundig "zadelpunt" in het zoekgebied van het <code>L-BFGS-B</code> algoritme.</p>
+<p>Omdat de functies <code>np.maximum(0, ...)</code> (voor de graaduren en de meterstanden) een scherpe knik hebben, is de doelfunctie niet overal perfect glad. Bij exact 1800 kWh komt het model waarschijnlijk in een wiskundig dal terecht waar de afgeleide (de gradiënt) exact <code>NaN</code> (Not a Number) wordt, of waar het algoritme oneindig blijft schommelen tussen twee uitersten. Door de waarde met slechts 1 kWh te veranderen naar <code>1801</code> verschuift het wiskundige landschap net genoeg waardoor de optimizer over dit dode punt heen kan stappen.</p>
+<hr />
+<ol start="2">
+<li>Wat kunnen we concluderen uit deze variaties?</li>
+</ol>
+<p>Je kunt drie hele duidelijke, natuurkundige conclusies trekken uit deze tabel:</p>
+<ul>
+<li><strong>De stookgrens van ~14°C is de absolute fysieke werkelijkheid:</strong><br />
+    Kijk naar de kolom <code>Stookgrens</code>. Bijna ongeacht hoe hoog je de PV-opbrengst of de teruglevering instelt, de stookgrens blijft nagenoeg rotsvast steken tussen de <strong>13,94°C en 13,98°C</strong>. Dit bewijst dat de thermische eigenschap van jouw isolatie en de airco een keihard gegeven is in de data. Alleen bij een (te) lage invoer voor Levering (1700/1800 kWh) schiet het model in een ander lokaal minimum van ~11,2°C.</li>
+<li><strong>Balans tussen Base en Alfa bij verandering van Teruglevering (Middelste blok):</strong><br />
+    Als de werkelijke teruglevering stijgt (van 1500 naar 1900 kWh), zie je dat <strong><code>Base</code> systematisch daalt</strong> (van 5,879 naar 1,631) en <strong><code>Alfa</code> stijgt</strong> (van 0,45 naar 1,26). Wiskundig is dit volstrekt logisch: om meer teruglevering overdag te kunnen verklaren, móét het model je basisverbruik in de zomer verlagen, waardoor er netto meer zonnestroom overblijft om terug te leveren.</li>
+<li><strong>Gedrag bij verandering van PV-opbrengst (Onderste blok):</strong><br />
+    Als de totale PV-opbrengst stijgt (van 2200 naar 2600 kWh), zie je de omgekeerde beweging: <strong><code>Base</code> stijgt strak lineair</strong> (met ca. 0,95 kWh per 100 kWh PV) en <strong><code>Alfa</code> daalt</strong>. Logisch, want als er meer zonnestroom wordt opgewekt maar je teruglevering blijft gelijk (1700 kWh), dan móét het model je basisverbruik wel verhogen om die extra gratis stroom binnenshuis 'op te souperen'.</li>
+</ul>
+<p>Het feit dat de stookgrens zo stabiel rond de 14°C blijft hangen laat zien dat het model erg betrouwbaar is. Wil je nu met deze vaste, betrouwbare waaren (<code>Base=3.637</code>, <code>Alfa=0.889</code>, <code>Stookgrens=13.95</code>) de <strong>thuisaccu-simulatie</strong> gaan draaien om te zien wat je échte besparing wordt?</p>
+<p>Ik heb de volgende gegevens<br />
+- Levering elektriciteit in kWh/jaar<br />
+- Teruglevering elektriciteit in kWh/jaar<br />
+- PV opbrengst in kWh/jaar<br />
+- Graaddagen per maand (eventueel kan ik graaduren per uur toevoegen)<br />
+- Zoninstraling per uur<br />
+Nu veronderstel ik het volgende model:<br />
+- het elektriciteitsverbruik over de 24 uren van een dag is constant<br />
+- het elektriciteitsverbruik per dag bestaat uit twee delen, Base + alfa x Graaddagen. Binnen 1 maand is dat dus iedere dag hetzelfde.<br />
+- De PV opbrengst wordt berekend per uur<br />
+- Per uur kan dus berekend worden wat het overschot is (TerugLevering) en wat het verbruik is<br />
+Hoe kan ik de optimale waarde voor Base en alfa berekenen ?</p>
+<p>```python<br />
+import numpy as np<br />
+from scipy.optimize import minimize</p>
+<h1 id="_1">==========================================</h1>
+<h1 id="1-invoer-gegevens-vervang-door-jouw-data">1. INVOER GEGEVENS (VERVANG DOOR JOUW DATA)</h1>
+<h1 id="_2">==========================================</h1>
+<h1 id="werkelijke-jaarlijkse-meterstanden-in-kwhjaar">Werkelijke jaarlijkse meterstanden (in kWh/jaar)</h1>
+<p>L_werkelijk = 3500.0  # Jouw werkelijke Levering (inkoop van het net)<br />
+T_werkelijk = 2000.0  # Jouw werkelijke Teruglevering (injectie in het net)<br />
+PV_jaar_totaal = 4000.0  # Jouw totale PV opbrengst in kWh/jaar</p>
+<h1 id="voorbeelddata-voor-8760-uren-1-jaar">Voorbeelddata voor 8760 uren (1 jaar)</h1>
+<h1 id="vervang-deze-arrays-door-jouw-werkelijke-urenreeksen-bijv-ingeladen-via-pandas">Vervang deze arrays door jouw werkelijke urenreeksen (bijv. ingeladen via Pandas)</h1>
+<p>np.random.seed(42)  # Voor reproduceerbaarheid van dit voorbeeld<br />
+zoninstraling_uur = np.random.uniform(0, 1000, 8760)  # Uurlijkse zoninstraling (bijv. W/m²)</p>
+<h1 id="graaddagen-per-maand-omgezet-naar-een-array-van-8760-uren">Graaddagen per maand omgezet naar een array van 8760 uren.</h1>
+<h1 id="elke-dag-binnen-dezelfde-maand-krijgt-de-waarde-van-de-graaddagen-van-die-maand">Elke dag binnen dezelfde maand krijgt de waarde van de graaddagen van die maand.</h1>
+<p>graaddagen_uur = np.repeat(np.random.uniform(1, 15, 365), 24)</p>
+<h1 id="_3">==========================================</h1>
+<h1 id="2-pv-opbrengst-per-uur-schalen">2. PV-OPBRENGST PER UUR SCHALEN</h1>
+<h1 id="_4">==========================================</h1>
+<h1 id="we-schalen-de-zoninstraling-zodat-de-som-exact-gelijk-is-aan-de-jaarlijkse-pv-opbrengst">We schalen de zoninstraling zodat de som exact gelijk is aan de jaarlijkse PV-opbrengst</h1>
+<p>totaal_instraling = np.sum(zoninstraling_uur)<br />
+pv_uur = (zoninstraling_uur / totaal_instraling) * PV_jaar_totaal</p>
+<h1 id="_5">==========================================</h1>
+<h1 id="3-de-optimalisatie-functie">3. DE OPTIMALISATIE-FUNCTIE</h1>
+<h1 id="_6">==========================================</h1>
+<p>def objective_function(params):<br />
+    base, alpha = params</p>
+<pre><code># Model 1: Elektriciteitsverbruik per uur (constant over 24 uur per dag)
+# V_dag = Base + alpha * Graaddagen -&gt; V_uur = V_dag / 24
+v_uur = (base + alpha * graaddagen_uur) / 24
+
+# Model 2: Netto interactie met het elektriciteitsnet per uur
+# Levering: wat je tekortkomt (Verbruik &gt; PV)
+L_sim = np.maximum(0, v_uur - pv_uur)
+# Teruglevering: wat je over hebt (PV &gt; Verbruik)
+T_sim = np.maximum(0, pv_uur - v_uur)
+
+# Bereken de totale gesimuleerde jaarsommen
+L_sim_totaal = np.sum(L_sim)
+T_sim_totaal = np.sum(T_sim)
+
+# De doelfunctie: Minimaliseer het kwadratische verschil met de werkelijkheid
+fout_levering = (L_sim_totaal - L_werkelijk) ** 2
+fout_teruglevering = (T_sim_totaal - T_tegenlevering := T_werkelijk) ** 2
+
+return fout_levering + fout_teruglevering
+</code></pre>
+<h1 id="_7">==========================================</h1>
+<h1 id="4-het-model-oplossen-optimalisatie">4. HET MODEL OPLOSSEN (OPTIMALISATIE)</h1>
+<h1 id="_8">==========================================</h1>
+<h1 id="startwaarden-voor-base-alpha">Startwaarden voor [Base, alpha]</h1>
+<p>initial_guess = [10.0, 0.5]</p>
+<h1 id="randvoorwaarden-zowel-base-als-alpha-moeten-groter-of-gelijk-zijn-aan-0-kunnen-niet-negatief-zijn">Randvoorwaarden: Zowel Base als alpha moeten groter of gelijk zijn aan 0 (kunnen niet negatief zijn)</h1>
+<p>bounds = ((0, None), (0, None))</p>
+<h1 id="voer-de-optimalisatie-uit-met-de-l-bfgs-b-methode-geschikt-voor-grenzen">Voer de optimalisatie uit met de L-BFGS-B methode (geschikt voor grenzen)</h1>
+<p>result = minimize(objective_function, initial_guess, bounds=bounds, method='L-BFGS-B')</p>
+<h1 id="_9">==========================================</h1>
+<h1 id="5-resultaten-presenteren">5. RESULTATEN PRESENTEREN</h1>
+<h1 id="_10">==========================================</h1>
+<p>if result.success:<br />
+    optimale_base, optimale_alpha = result.x<br />
+    print("--- Optimalisatie Geslaagd ---")<br />
+    print(f"Optimale Base (basisverbruik per dag): {optimale_base:.4f} kWh/dag")<br />
+    print(f"Optimale alpha (graaddagen factor):    {optimale_alpha:.4f} kWh/graaddag")</p>
+<pre><code># Controle van de fit
+v_uur_opt = (optimale_base + optimale_alpha * graaddagen_uur) / 24
+L_sim_opt = np.sum(np.maximum(0, v_uur_opt - pv_uur))
+T_sim_opt = np.sum(np.maximum(0, pv_uur - v_uur_opt))
+
+print("\n--- Controle Jaartotalen ---")
+print(f"Levering      -&gt; Werkelijk: {L_werkelijk:.1f} kWh | Gesimuleerd: {L_sim_opt:.1f} kWh")
+print(f"Teruglevering -&gt; Werkelijk: {T_werkelijk:.1f} kWh | Gesimuleerd: {T_sim_opt:.1f} kWh")
+</code></pre>
+<p>else:<br />
+    print("Optimalisatie is mislukt:", result.message)</p>
+<p>```</p>
+<p>```python<br />
+import numpy as np<br />
+from scipy.optimize import minimize</p>
+<h1 id="voorbeeld-data-vervang-door-jouw-8760-arrays">Voorbeeld data (vervang door jouw 8760 arrays)</h1>
+<p>pv_uur = np.array([...])         # 8760 waarden<br />
+graaddagen_uur = np.array([...]) # 8760 waarden (graaddagen van de desbetreffende dag/maand)<br />
+L_werkelijk = 3000               # Jouw kWh/jaar levering<br />
+T_werkelijk = 1500               # Jouw kWh/jaar teruglevering</p>
+<p>def objective(params):<br />
+    base, alpha = params<br />
+    v_uur = (base + alpha * graaddagen_uur) / 24</p>
+<pre><code>L_sim = np.sum(np.maximum(0, v_uur - pv_uur))
+T_sim = np.sum(np.maximum(0, pv_uur - v_uur))
+
+fout = (L_sim - L_werkelijk)**2 + (T_sim - T_tegenlevering)**2
+return fout
+</code></pre>
+<h1 id="startwaarden-en-grenzen-base-en-alpha-moeten-positief-zijn">Startwaarden en grenzen (Base en Alpha moeten positief zijn)</h1>
+<p>initial_guess = [10, 0.5]<br />
+bounds = ((0, None), (0, None))</p>
+<p>result = minimize(objective, initial_guess, bounds=bounds, method='L-BFGS-B')<br />
+optimal_base, optimal_alpha = result.x<br />
+print(f"Optimale Base: {optimal_base}, Optimale Alfa: {optimal_alpha}")</p>
+<p>```</p>
+</body>
+</html>

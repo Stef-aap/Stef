@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamlit FC_Warmtepomp</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            margin: 20px 0; 
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            margin: 20px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body><h1>Streamlit FC_Warmtepomp.html</h1>
+<p>Dit is een programma, dat laat zien waarom het zinvol is om over te schakelen van een CV-ketel naar een volledig elektrische warmtepomp. Het idee komt van Frans Cremers en is door mij verder uitgewerkt.<br />
+Het programma is bedoeld om gebruikt te worden door personen met enigszins technisch inzicht, dus zeker niet bedoeld voor de gemiddelde bewoner.</p>
+<p>Uitgangspunt is dus de situatie waarbij de verwarming van de woning alleen wordt verzorgd door een CV-ketel.<br />
+Belangrijkste invoergegevens (naast een aantal Warmtepomp varianten) zijn:<br />
+- Gasverbruik over 1 jaar<br />
+- Levering Elektriciteit over 1 jaar<br />
+- TerugLevering Elektriciteit over 1 jaar<br />
+- PV-opbrengst over 1 jaar</p>
+<p><img alt="Pasted image 20261116120759.png" src="resources/Pasted image 20261116120759.png" /></p>
+<p>Resultaat is een prijsvergelijking van de verschillende systemen:</p>
+<p><img alt="Pasted image 20261116120638.png" src="resources/Pasted image 20261116120638.png" /></p>
+<p>Wat je in bovenstaand plaatje duidelijk ziet is dat de full-electric warmtepomp (WP1) veel goedkoper is dan een CV-ketel. Je ziet ook dat de full-electric warmtepomp goedkoper is dan beide hybride warmtepompen, ondanks de veel hogere aanschafprijs.<br />
+Je ziet ook dat het eigen verbruik van de zonnepanelen stijgt bij toepassen van een warmtepomp (daardoor worden de energiekosten lager, hetgeen wordt meegenomen in de modelberekening).</p>
+<h2 id="toelichting-resultaten">Toelichting Resultaten</h2>
+<table>
+<thead>
+<tr>
+<th>Resultaat</th>
+<th>Toelichting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verwarmingskosten per maand/jaar</td>
+<td>Gas : Vastrecht + Verbruikskosten<br>Elektra: Verbruikskosten<br>Dit zijn steeds de gemiddelde kosten over 1 jaar (dus het eerste jaar zijn die kosten lager)</td>
+</tr>
+<tr>
+<td>EnergieKosten (eerste jaar)</td>
+<td>Het bedrag dat je gemiddeld per jaar moet betalen aan de EnergieLeverancier.<br>Alle energiekosten (dus ook niet-verwarming) plus Energiebelasting Teruggave</td>
+</tr>
+<tr>
+<td>Gas (per jaar)</td>
+<td>Aantal m3  |  Totale Kosten <br>(dus Vastrecht + Verbruik)</td>
+</tr>
+<tr>
+<td>Afname (per jaar)</td>
+<td>Aantal kWh  |  Totale Kosten <br>(dus Vastrecht + Verbruik)<br>Energiebelasting Teruggave is hier NIET in meegenomen</td>
+</tr>
+<tr>
+<td>Terug (per jaar)</td>
+<td>Aantal kWh  |  Totale Kosten <br>(bij teruglevering is dat enkel verbruik)</td>
+</tr>
+<tr>
+<td>PV Eigen Verbruik</td>
+<td>Het percentage van de opbrengst van de PV-panelen, dat direct door jezelf wordt verbruikt.<br>Bij een warmtepomp zie je hier een lichte stijging.<br>Bij een thuisaccu zie je hier een forse stijging.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gebruik-van-het-programma">Gebruik van het programma</h2>
+<p>Het programma is gevuld met een aantal standaard waarden. Het is de bedoeling dat je de volgende tabellen naloopt en gegevens aanpast aan jou situatie:<br />
+- EnergieVerbruik, vul hier de jaarcijfers van de energieleverancier in<br />
+- Sliders, daar kun je straks mee gaan spelen<br />
+- Vaste Kosten, vul hier jouw verwachtingen in<br />
+- Installatie: vul hier 4 installaties in die je wilt vergelijken. <br />
+    - De eerste kolom/installatie MOET een kale CV-installatie zijn, waarvan het Energieverbruik in de eerste tabel is ingevuld. Op basis van deze gegevens en de weersomstandigheden, wordt een model gemaakt van de dagelijkse energiemix.<br />
+    - De tweede kolom installatie wordt geadviseerd om een full-electric warmtepomp te definiëren, zodat je goed het verschil tussen CV en volledige warmtepomp kunt zien.<br />
+    - In de derde en vierde kolom kun je dan hybride warmtepompen en/of andere full-electric warmtepompen met andere parameters invullen</p>
+<p>Het KNMI weerstation wordt gebruikt om de temperatuur en zoninstraling per uur in de gewenste omgeving op te halen, zodat de zonopbrengst en graaddagen per uur bekend zijn. Default staat deze ingesteld op Volkel, andere weerstations worden wel geladen maar nog niet gebruikt in de formules.<br />
+Als je opnieuw wilt beginnen met de beginwaarden, herlaad dan de pagina in de browser.</p>
+<h2 id="pdf-rapport">PDF Rapport</h2>
+<p>Hiermee kun je een pdf-rapport downloaden. (moet nog gecontroleerd worden)<br />
+Je kunt natuurlijk ook een print van de webpagina maken (werkt zeer goed).</p>
+<h2 id="todo">ToDo</h2>
+<p>Een deel van de onderstaande punten moeten nog echt worden gedaan, een deel mogelijkheden waarvan nog bekeken moet worden of ze zinvol of beter zijn.<br />
+- Regel om een vrije tekst toe te voegen<br />
+- SpaarRente en LeenRente effectueren (waarschijnlijk slechts 1 van beide want een bepaalde LeenRente kan ook worden opgegeven door een iets lagere SpaarRente)<br />
+- Weerstation activeren, zodat programma in geheel Nederland bruikbaar is<br />
+- Accu / PV als invoerparameter in de Installatie tabel, zodat ook daar direct verschillende scenario's kunnen worden vergeleken<br />
+- Zijn die sliders wel zo handig of kan dat net zo goed met een tabel ?<br />
+- Ga ik nog iets doen met het knopje "geen betekenis"?<br />
+- Als printen van de webpage zo goed gaat, moet ik dan nog wel een aparte rapportfunctie maken ? Ik denk nu dat dat alleen zinvol is als er veel meer uitleggende tekst in komt te staan.<br />
+- Keuze om dynamische energietarieven te laten gebruiken<br />
+- Eigenschappen van de thuisaccu, zoals Max Laden / Ontladen, RTE, min SOC, in laten stellen (zijn al wel in de formules verwerkt)<br />
+- Het model maakt een schatting van de Stookgrens (mate van isolatie van de woning), moeten we die vermelden ?<br />
+- Het model bevat nu details tot dagnivo, kunnen we daar nog iets extra's mee ?<br />
+- Willen we het model nog verder detailleren op uurnivo ?<br />
+- Nu worden de model berekeningen uitgevoerd met de omgevings-parameters uit 2024, willen we dit instelbaar maken ?<br />
+- Moet er nog meer gecached worden (snellere uitvoering) ?</p>
+</body>
+</html>

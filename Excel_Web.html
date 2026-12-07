@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel_Web</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            margin: 20px 0; 
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        blockquote {
+            border-left: 4px solid #ddd;
+            margin: 20px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body><h1>Excel_Web.html</h1>
+<p>Vraagstelling:<br />
+Als ik een .xlsx bestand (met veel formules) wil omzetten naar een web applicatie,<br />
+en ik heb geen web design kennis, maar wel veel ervaring met excel en python,<br />
+welke mogelijkheden heb ik dan ?</p>
+<p>Claude</p>
+<ul>
+<li>iedereen raadt Streamlit aan als weblayout vanuit Python</li>
+<li>Gratis of goedkope hosting: Streamlit Community Cloud, Hugging Face Spaces, Render, Fly.io.</li>
+<li>formulas, pycel of xlcalculator: om bestaande excel uit te lezen en eventueel in eerste instantie als reken-engine te gebruiken</li>
+<li>automatische vertalers zijn meestal niet gratis en hebben hun beperkingen</li>
+</ul>
+<p><strong>Frameworks (alleen Python):</strong></p>
+<ul>
+<li><strong>Streamlit</strong>: het snelst. Invoervelden, sliders, tabellen en grafieken met een paar regels code. Minder controle over layout en interactiviteit.</li>
+<li><strong>Dash (Plotly)</strong>: meer controle en zeer geschikt voor interactieve grafieken en dashboards. Iets meer werk dan Streamlit.</li>
+<li><strong>NiceGUI</strong>: voelt meer als een "echte" app (knoppen, tabs, formulieren) en blijft toch in Python.</li>
+<li><strong>Shiny for Python, Panel, Reflex, Marimo</strong>: alternatieven met eigen sterke punten.</li>
+<li><strong>Gradio</strong>: Simpelste optie voor snelle demo's, Ideaal voor machine learning-modellen</li>
+</ul>
+<p><strong>Aanpak:</strong></p>
+<ol>
+<li>Splits het werkblad in <strong>invoer → berekeningen → uitvoer</strong>.</li>
+<li>Zet elke berekeningsblok om naar een functie.</li>
+<li>Test met een aantal scenario's tegen de originele Excel-uitkomsten.</li>
+<li>Bouw daarna pas de UI.</li>
+</ol>
+</body>
+</html>
